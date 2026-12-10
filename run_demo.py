@@ -80,12 +80,16 @@ def main():
         from security_ai_system.detectors.weapon_detector import DEFAULT_WEAPON_ALIASES
         aliases = DEFAULT_WEAPON_ALIASES.copy()
         
-        # Use YOLOv8's built-in 'knife' class for the demo fallback.
+        project_root = Path(__file__).resolve().parent
+        weapon_weights = project_root / "models" / "weapon_yolov8.pt"
+        if not weapon_weights.exists():
+            weapon_weights = project_root / "yolov8m.pt"
+
         weapon_config = WeaponDetectorConfig(
-            model_paths=ModelPathConfig(yolo_weapon_weights=Path("yolov8m.pt")),
+            model_paths=ModelPathConfig(yolo_weapon_weights=weapon_weights),
             class_aliases=aliases
         )
-        weapon_runtime = RuntimeConfig(confidence_threshold=0.15) # Very sensitive for demo
+        weapon_runtime = RuntimeConfig(confidence_threshold=0.35)
         weapon_detector = WeaponDetector(camera_id=config.camera_id, runtime=weapon_runtime, config=weapon_config)
         
         camera_manager.add_camera(
